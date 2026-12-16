@@ -1,0 +1,159 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { GITHUB_URL } from '../consts';
+---
+
+<BaseLayout
+  title="工程准则与栈边界 · Engineering Principles"
+  description="suthree 的核心系统工程纪律：反顺从前置质询、代码即唯一真源、诚实数据契约、确定性控制面优先与反膨胀技术栈收敛表。"
+>
+  <div class="ledger-sheet" data-pagefind-body>
+    <header class="article-header">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">suthree</a>
+        <span>/</span>
+        <span>工程准则 · Principles</span>
+      </nav>
+      <h1 class="article-title" data-pagefind-meta="title">
+        工程准则与技术栈收敛边界
+      </h1>
+      <p class="article-title-en">
+        Engineering Principles, Anti-Bloat Guardrails &amp; Production Stack Convergence
+      </p>
+    </header>
+
+    <section class="principles-grid" aria-label="四大核心工程信条">
+      <div class="principle-cell">
+        <h2 class="principle-title">反顺从前置质询：讨论与 Plan 先于改码</h2>
+        <span class="principle-sub">Challenge Before Build · Explicit Non-Goals</span>
+        <p class="principle-body">
+          收到新系统或架构演进诉求时，先还原真实业务约束并挑战伪需求与早产抽象。若存在更短、更稳的现成原语，优先反对自造轮子；在明确锁死目标与「明确不做（Non-Goals）」前绝不抢跑堆码。
+        </p>
+      </div>
+
+      <div class="principle-cell">
+        <h2 class="principle-title">代码与契约即唯一真源（Code as SSOT）</h2>
+        <span class="principle-sub">Zero Dual-Write · Mechanical Hygiene Ratchets</span>
+        <p class="principle-body">
+          拒绝在多个文档手抄 API 字段或维护腐化的进度副本。单仓常驻文档设硬容量上限，将架构边界沉淀为每次提交必跑的可执行门禁（<code>scripts/gate.sh</code>）与单调递减的代码卫生棘轮。
+        </p>
+      </div>
+
+      <div class="principle-cell">
+        <h2 class="principle-title">数据诚实性：宁可缺，不可假</h2>
+        <span class="principle-sub">Honest Data · Never Mask Missing State as Zero</span>
+        <p class="principle-body">
+          无论在量化数据底座还是前端复盘终端，严格区分「真实数值 0」与「观测缺失（<code>—</code>）」。曲线遇缺断线绝不暗中插值，样本量不足（如 <code>n &lt; 30</code>）强制降级提示，空窗写入显式报错回滚。
+        </p>
+      </div>
+
+      <div class="principle-cell">
+        <h2 class="principle-title">确定性控制面优先于概率推理</h2>
+        <span class="principle-sub">Deterministic FSM First · Heterogeneous Verification</span>
+        <p class="principle-body">
+          凡是能用确定性有限状态机、数据库事务锁或静态类型系统解决的调度与校验，绝不交给大模型轮询猜状态；AI 算力集中于高阶设计与实现，交付前强制经过固定 Commit SHA 的异构模型交叉独审。
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="stack-heading">
+      <div class="section-bar">
+        <h2 class="section-heading" id="stack-heading">
+          现役技术栈收敛与反膨胀边界表 · Technology Convergence Ledger
+        </h2>
+        <span class="section-meta">REUSE OVER BUILD · PRODUCTION VERIFIED</span>
+      </div>
+
+      <div style="padding: clamp(1.25rem, 3vw, 2.25rem);">
+        <div class="table-wrap" style="margin:0;">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th style="width:18%;">能力域 · Domain</th>
+                <th style="width:42%;">默认收敛方案 · Adopted Standard</th>
+                <th style="width:40%;">明确拒绝与防膨胀边界 · Rejected &amp; Why</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>后端服务与量化计算</strong></td>
+                <td>
+                  高并发网关、事务与调度器采用 <strong>Go</strong>（编译期强类型）；量化因子、金融数据清洗与 AI 流水线采用 <strong>Python 3.12 + Pydantic v2 + Polars</strong>。
+                </td>
+                <td>
+                  拒绝跨语言子进程胶水层；拒绝裸 <code>dict</code> 透传 <code>Decimal</code> / <code>date</code> 与隐式 <code>None</code>。
+                </td>
+              </tr>
+              <tr>
+                <td><strong>存储与轻量异步编排</strong></td>
+                <td>
+                  <strong>PostgreSQL 16</strong>（含 <code>pgvector</code> 向量检索 + 基于 <code>SELECT ... FOR UPDATE SKIP LOCKED</code> 的事务作业表）+ 最小权限三角色隔离（迁移 / 读写 / 只读）。
+                </td>
+                <td>
+                  在日均吞吐未触及单机 PG 上限前，坚决拒绝早产引入 Redis / Celery / Kafka 带来的双态一致性运维税。
+                </td>
+              </tr>
+              <tr>
+                <td><strong>多端界面与静态出版</strong></td>
+                <td>
+                  桌面与响应式工作台收敛至 <strong>React + TypeScript (strict) + Vite</strong>；小程序收敛至 <strong>Taro</strong>；技术文档与阅读书架采用 <strong>Astro + Pagefind</strong> 纯静态直出。
+                </td>
+                <td>
+                  拒绝手搓跨端大一统 UI 组件库（跨端仅共享 <code>--st-*</code> 设计 Token 与 OpenAPI / Zod 契约）；静态站拒绝重型客户端图表 JS。
+                </td>
+              </tr>
+              <tr>
+                <td><strong>认证、对象存储与监控</strong></td>
+                <td>
+                  <strong>Logto OIDC</strong> + 后端本地角色守卫；<strong>Cloudflare R2</strong> 私有桶端侧压缩直传；<code>systemd/journald</code> + 确定性探针脚本与即时消息卡片告警。
+                </td>
+                <td>
+                  拒绝自建账号密码体系；拒绝把大媒体塞入业务库；拒绝在轻量单机部署重型 APM Agent。
+                </td>
+              </tr>
+              <tr>
+                <td><strong>门禁、环境与发布防线</strong></td>
+                <td>
+                  仅维护 <strong>Dev + Production</strong> 两套常驻环境（自动化真库测试复用同实例隔离库与无生产写权的 <code>_test_dba</code>）；三档跨平台 <code>gate.sh</code> + 不可变软链原子切流。
+                </td>
+                <td>
+                  拒绝维护常年漂移的第 3 套预演环境；拒绝未经 <code>RELEASE_COMMIT</code> SHA 对账的半发布状态。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div
+          style="margin-top:1.75rem;padding:1.25rem 1.4rem;border:1px solid var(--border-default);border-radius:6px;background:var(--bg-subtle);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;"
+        >
+          <div>
+            <h3 style="margin:0 0 0.3rem;font-size:0.98rem;font-weight:650;color:var(--text-primary);">
+              技术交流与合作联络 · Contact &amp; Verification
+            </h3>
+            <p style="margin:0;font-size:0.86rem;color:var(--text-secondary);">
+              欢迎就量化数据基础设施、确定性多智能体工程治理与高信噪比系统架构展开深度交流。
+            </p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+            <a
+              href={GITHUB_URL}
+              class="btn-primary"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <Icon name="github" size={14} />
+              <span>GitHub @suthree</span>
+              <Icon name="arrow-up-right" size={13} />
+            </a>
+            <a href="/rss.xml" class="btn-secondary">
+              <Icon name="rss" size={14} />
+              <span>订阅 RSS 更新</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

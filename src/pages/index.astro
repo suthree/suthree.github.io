@@ -1,0 +1,129 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArchDiagram from '../components/ArchDiagram.astro';
+import Icon from '../components/Icon.astro';
+import {
+  GITHUB_URL,
+  SITE_ROLE_EN,
+  SITE_ROLE_ZH,
+  SITE_SLOGAN_EN,
+  SITE_SLOGAN_ZH,
+} from '../consts';
+
+const cases = (await getCollection('cases')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout description={SITE_SLOGAN_ZH}>
+  <div class="ledger-sheet" data-pagefind-body>
+    <!-- First Viewport: Asymmetric Swiss Ledger Identity & Engineering Domains -->
+    <section class="hero-ledger" aria-labelledby="hero-heading">
+      <div class="hero-primary">
+        <div>
+          <h1 class="hero-title" id="hero-heading">{SITE_ROLE_ZH}</h1>
+          <p class="hero-role-sub">{SITE_ROLE_EN}</p>
+          <p class="hero-slogan">{SITE_SLOGAN_ZH}</p>
+          <p class="hero-slogan-en">{SITE_SLOGAN_EN}</p>
+        </div>
+
+        <div class="hero-actions">
+          <a href="#cases" class="btn-primary">
+            <span>阅读架构案例</span>
+            <Icon name="arrow-right" size={14} />
+          </a>
+          <a href="/principles/" class="btn-secondary">
+            <span>工程准则与栈边界</span>
+          </a>
+          <a
+            href={GITHUB_URL}
+            class="btn-secondary"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            <Icon name="github" size={14} />
+            <span>GitHub @suthree</span>
+            <Icon name="arrow-up-right" size={13} />
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-domains" aria-label="三大核心工程域">
+        <div class="domain-row">
+          <div class="domain-row-head">
+            <h2 class="domain-title">量化数据与无未来函数投研底座</h2>
+            <span class="domain-en">Point-in-Time Quant Spine</span>
+          </div>
+          <p class="domain-desc">
+            客观市场事实采集与主观因子/模拟撮合物理分库隔离；幂等批次事件流、最早修订日起算重算，贯彻「缺数显 —，绝不伪装为 0」。
+          </p>
+        </div>
+
+        <div class="domain-row">
+          <div class="domain-row-head">
+            <h2 class="domain-title">零轮询多智能体确定性研发控制面</h2>
+            <span class="domain-en">0-Token Agent Control Plane</span>
+          </div>
+          <p class="domain-desc">
+            用有限状态机按真实物理能力标签迟绑定派工，拒绝大模型空转轮询；业务仓对调度器 100% 零感知，固定 40 位 SHA 跨模型异构独审。
+          </p>
+        </div>
+
+        <div class="domain-row">
+          <div class="domain-row-head">
+            <h2 class="domain-title">强契约收敛的多端反膨胀产品矩阵</h2>
+            <span class="domain-en">Lean Multi-Platform Matrix</span>
+          </div>
+          <p class="domain-desc">
+            Go / Python + React / Taro / Astro 跨 10+ 现役系统的边界治理；砍掉早产中间件与第三套预演环境，仅靠薄 Token 与强类型契约演进。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Case Studies Section -->
+    <section id="cases" aria-labelledby="cases-heading">
+      <div class="section-bar">
+        <h2 class="section-heading" id="cases-heading">
+          代表性系统架构案例 · Selected Architecture Case Studies
+        </h2>
+        <span class="section-meta">
+          {cases.length} MONOGRAPHS · 100% DESENSITIZED · BUILD-TIME VECTOR SCHEMATICS
+        </span>
+      </div>
+
+      <div class="case-ledger-list">
+        {
+          cases.map((entry) => (
+            <a href={`/cases/${entry.id}/`} class="case-row">
+              <div class="case-row-body">
+                <div class="case-meta-strip">
+                  <span class="case-badge">{entry.data.caseId}</span>
+                  <span>{entry.data.codename}</span>
+                  <span>·</span>
+                  <span>{entry.data.domain}</span>
+                  <span>·</span>
+                  <span>{entry.data.readingMinutes} min read</span>
+                </div>
+
+                <h3 class="case-row-title">{entry.data.title}</h3>
+
+                <p class="case-summary-zh">{entry.data.summaryZh}</p>
+                <p class="case-summary-en">{entry.data.summaryEn}</p>
+
+                <div class="invariant-tags" aria-label="核心架构不变量">
+                  {entry.data.invariants.map((inv) => (
+                    <span class="invariant-tag">{inv}</span>
+                  ))}
+                </div>
+              </div>
+
+              <div class="case-row-preview" aria-hidden="true">
+                <ArchDiagram diagram={entry.data.diagramKey} variant="mini" />
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</BaseLayout>

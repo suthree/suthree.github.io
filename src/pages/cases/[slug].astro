@@ -1,0 +1,140 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const cases = (await getCollection('cases')).sort((a, b) => a.data.order - b.data.order);
+  return cases.map((entry, idx) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      prev: idx > 0 ? cases[idx - 1] : null,
+      next: idx < cases.length - 1 ? cases[idx + 1] : null,
+    },
+  }));
+}
+
+const { entry, prev, next } = Astro.props;
+const { Content, headings } = await render(entry);
+const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.summaryZh}
+  math={entry.data.math}
+  ogType="article"
+>
+  <article class="ledger-sheet" data-pagefind-body>
+    <header class="article-header">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">suthree</a>
+        <span>/</span>
+        <a href="/#cases">架构案例</a>
+        <span>/</span>
+        <span>{entry.data.caseId}</span>
+      </nav>
+
+      <h1 class="article-title" data-pagefind-meta="title">{entry.data.title}</h1>
+      <p class="article-title-en">{entry.data.titleEn}</p>
+    </header>
+
+    <!-- Structured Specification Strip -->
+    <div class="spec-grid" aria-label="架构档案元数据">
+      <div class="spec-cell">
+        <span class="spec-key">档案编号与代号 · ID &amp; Codename</span>
+        <span class="spec-val mono">{entry.data.caseId} · {entry.data.codename}</span>
+      </div>
+      <div class="spec-cell">
+        <span class="spec-key">工程领域 · Domain</span>
+        <span class="spec-val">{entry.data.domain} ({entry.data.domainEn})</span>
+      </div>
+      <div class="spec-cell">
+        <span class="spec-key">核心技术栈 · Core Stack</span>
+        <span class="spec-val mono">{entry.data.stack.join(' · ')}</span>
+      </div>
+      <div class="spec-cell">
+        <span class="spec-key">修订与阅读时长 · Updated</span>
+        <span class="spec-val mono">{entry.data.updatedAt} · {entry.data.readingMinutes} min</span>
+      </div>
+    </div>
+
+    <!-- Bilingual Executive Summary & Hard Boundaries -->
+    <section class="exec-summary-grid" aria-label="双语架构摘要与边界契约">
+      <div class="exec-col">
+        <h2 class="exec-heading">架构摘要 · Executive Summary</h2>
+        <p class="exec-text" style="margin-bottom:0.65rem;">{entry.data.summaryZh}</p>
+        <p class="exec-text" style="font-size:0.83rem;color:var(--text-muted);">{entry.data.summaryEn}</p>
+      </div>
+      <div class="exec-col">
+        <h2 class="exec-heading">硬约束与明确不做 · Hard Constraints &amp; Non-Goals</h2>
+        <ul class="exec-list">
+          {entry.data.constraints.map((c) => <li>{c}</li>)}
+          {
+            entry.data.nonGoals.map((ng) => (
+              <li>
+                <strong>Non-Goal：</strong>
+                {ng}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- Calm 68ch Reading Column + Sticky TOC Rail -->
+    <div class="article-layout">
+      <div class="article-main">
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+
+      <aside class="toc-rail" aria-label="章节大纲" data-pagefind-ignore>
+        <div class="toc-sticky">
+          <h2 class="toc-title">本页大纲 · ON THIS PAGE</h2>
+          <ul class="toc-list">
+            {
+              tocItems.map((h) => (
+                <li class={`toc-depth-${h.depth}`}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Prev / Next Case Navigation -->
+    <nav class="article-pager" aria-label="相邻架构案例" data-pagefind-ignore>
+      {
+        prev ? (
+          <a href={`/cases/${prev.id}/`} class="pager-link">
+            <span class="pager-dir">← 上一篇 · {prev.data.caseId}</span>
+            <span class="pager-title">{prev.data.title}</span>
+          </a>
+        ) : (
+          <a href="/#cases" class="pager-link">
+            <span class="pager-dir">← 返回目录 · INDEX</span>
+            <span class="pager-title">查看全部系统架构案例</span>
+          </a>
+        )
+      }
+
+      {
+        next ? (
+          <a href={`/cases/${next.id}/`} class="pager-link">
+            <span class="pager-dir">下一篇 · {next.data.caseId} →</span>
+            <span class="pager-title">{next.data.title}</span>
+          </a>
+        ) : (
+          <a href="/principles/" class="pager-link">
+            <span class="pager-dir">延伸阅读 · PRINCIPLES →</span>
+            <span class="pager-title">工程准则与技术栈收敛边界</span>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</BaseLayout>

@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<BaseLayout title="404 · 页面未找到" description="请求的页面不存在或路径已变更。">
+  <div class="ledger-sheet" style="padding:clamp(2rem,5vw,3.5rem);">
+    <h1 class="article-title">404 · 未找到该架构档案或页面路径</h1>
+    <p style="margin:0.85rem 0 1.5rem;max-width:54ch;color:var(--text-secondary);">
+      你访问的地址可能已归档或输入有误。可通过顶栏 <kbd class="search-kbd">⌘K</kbd> 检索全站静态索引，或直接返回架构案例总览。
+    </p>
+    <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+      <a href="/" class="btn-primary">
+        <span>返回首页架构台账</span>
+        <Icon name="arrow-right" size={14} />
+      </a>
+      <a href="/principles/" class="btn-secondary">
+        <span>查看工程准则</span>
+      </a>
+    </div>
+  </div>
+</BaseLayout>

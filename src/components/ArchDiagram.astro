@@ -1,0 +1,456 @@
+---
+interface Props {
+  diagram: 'quant-spine' | 'agent-control' | 'multiplatform-matrix';
+  variant?: 'full' | 'mini';
+  captionZh?: string;
+  captionEn?: string;
+}
+
+const { diagram, variant = 'full', captionZh, captionEn } = Astro.props;
+---
+
+{
+  variant === 'mini' && diagram === 'quant-spine' && (
+    <svg
+      class="arch-diagram is-mini"
+      viewBox="0 0 360 156"
+      role="img"
+      aria-label="万象与白泽单向只读边界拓扑缩略图"
+    >
+      <defs>
+        <marker id="m-arrow-q" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M1 1L7 4L1 7Z" fill="var(--accent)" />
+        </marker>
+      </defs>
+      <rect x="8" y="16" width="136" height="124" rx="5" fill="var(--bg-surface)" stroke="var(--border-strong)" />
+      <rect x="8" y="16" width="136" height="26" rx="5" fill="var(--bg-elevated)" />
+      <line x1="8" y1="42" x2="144" y2="42" stroke="var(--border-default)" />
+      <text x="20" y="33" font-size="11" font-weight="600" fill="var(--text-primary)">万象 WanXiang</text>
+      <text x="20" y="62" font-size="10" fill="var(--text-secondary)">客观市场事实底座</text>
+      <text x="20" y="80" font-size="9.5" font-family="var(--font-mono)" fill="var(--text-muted)">行情源 / 参考源隔离</text>
+      <text x="20" y="98" font-size="9.5" font-family="var(--font-mono)" fill="var(--text-muted)">Immutable UID + QFQ</text>
+      <text x="20" y="122" font-size="9.5" font-family="var(--font-mono)" fill="var(--accent)">只读供给 · 零策略计算</text>
+
+      <line
+        x1="146"
+        y1="62"
+        x2="210"
+        y2="62"
+        stroke="var(--accent)"
+        stroke-width="1.5"
+        marker-end="url(#m-arrow-q)"
+      />
+      <text x="178" y="54" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--accent)">
+        GET 只读
+      </text>
+
+      <line
+        x1="146"
+        y1="102"
+        x2="210"
+        y2="102"
+        stroke="var(--accent)"
+        stroke-width="1.5"
+        stroke-dasharray="4 3"
+        marker-end="url(#m-arrow-q)"
+      />
+      <text x="178" y="94" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--text-muted)">
+        幂等批次事件
+      </text>
+
+      <rect x="216" y="16" width="136" height="124" rx="5" fill="var(--bg-surface)" stroke="var(--accent-border)" />
+      <rect x="216" y="16" width="136" height="26" rx="5" fill="var(--accent-tint)" />
+      <line x1="216" y1="42" x2="352" y2="42" stroke="var(--accent-border)" />
+      <text x="228" y="33" font-size="11" font-weight="600" fill="var(--accent)">白泽 BaiZe</text>
+      <text x="228" y="62" font-size="10" fill="var(--text-secondary)">无未来函数投研闭环</text>
+      <text x="228" y="80" font-size="9.5" font-family="var(--font-mono)" fill="var(--text-muted)">Point-in-Time 因子</text>
+      <text x="228" y="98" font-size="9.5" font-family="var(--font-mono)" fill="var(--text-muted)">扣费撮合 ⊥ 净值估值</text>
+      <text x="228" y="122" font-size="9.5" font-family="var(--font-mono)" fill="var(--accent)">缺数显 — · 禁伪装 0</text>
+    </svg>
+  )
+}
+
+{
+  variant === 'mini' && diagram === 'agent-control' && (
+    <svg
+      class="arch-diagram is-mini"
+      viewBox="0 0 360 156"
+      role="img"
+      aria-label="零Token状态机研发控制面缩略图"
+    >
+      <defs>
+        <marker id="m-arrow-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M1 1L7 4L1 7Z" fill="var(--accent)" />
+        </marker>
+      </defs>
+      <rect x="10" y="16" width="340" height="34" rx="4" fill="var(--accent-tint)" stroke="var(--accent-border)" />
+      <text x="180" y="37" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">
+        0-Token 确定性状态机控制面（能力标签 + 空槽迟绑定）
+      </text>
+
+      <line x1="70" y1="50" x2="70" y2="74" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#m-arrow-a)" />
+      <line x1="180" y1="50" x2="180" y2="74" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#m-arrow-a)" />
+      <line x1="290" y1="50" x2="290" y2="74" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#m-arrow-a)" />
+
+      <rect x="14" y="78" width="104" height="62" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" />
+      <text x="66" y="98" text-anchor="middle" font-size="10" font-weight="600" fill="var(--text-primary)">可写实现席</text>
+      <text x="66" y="114" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--text-muted)">repo_write</text>
+      <text x="66" y="129" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--text-secondary)">gate --skip-db</text>
+
+      <rect x="128" y="78" width="104" height="62" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" />
+      <text x="180" y="98" text-anchor="middle" font-size="10" font-weight="600" fill="var(--text-primary)">异构只读独审</text>
+      <text x="180" y="114" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--text-muted)">40-char SHA</text>
+      <text x="180" y="129" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--accent)">禁同模型自审</text>
+
+      <rect x="242" y="78" width="104" height="62" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" />
+      <text x="294" y="98" text-anchor="middle" font-size="10" font-weight="600" fill="var(--text-primary)">隔离真库验真</text>
+      <text x="294" y="114" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--text-muted)">readonly_db</text>
+      <text x="294" y="129" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--text-secondary)">软链原子发布</text>
+    </svg>
+  )
+}
+
+{
+  variant === 'mini' && diagram === 'multiplatform-matrix' && (
+    <svg
+      class="arch-diagram is-mini"
+      viewBox="0 0 360 156"
+      role="img"
+      aria-label="多端强契约收敛与极简双环境架构缩略图"
+    >
+      <rect x="12" y="16" width="104" height="32" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" />
+      <text x="64" y="36" text-anchor="middle" font-size="10" font-weight="600" fill="var(--text-primary)">Web 工作台</text>
+
+      <rect x="128" y="16" width="104" height="32" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" />
+      <text x="180" y="36" text-anchor="middle" font-size="10" font-weight="600" fill="var(--text-primary)">Taro 小程序</text>
+
+      <rect x="244" y="16" width="104" height="32" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" />
+      <text x="296" y="36" text-anchor="middle" font-size="10" font-weight="600" fill="var(--text-primary)">静态站 / 移动壳</text>
+
+      <rect x="12" y="62" width="336" height="30" rx="4" fill="var(--accent-tint)" stroke="var(--accent-border)" />
+      <text x="180" y="81" text-anchor="middle" font-size="9.8" font-family="var(--font-mono)" font-weight="600" fill="var(--accent)">
+        仅共享 --st-* Design Tokens + OpenAPI / Zod 强类型契约
+      </text>
+
+      <rect x="12" y="106" width="162" height="34" rx="4" fill="var(--bg-elevated)" stroke="var(--border-default)" />
+      <text x="93" y="127" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" fill="var(--text-secondary)">
+        Go / Python + PG 行锁队列
+      </text>
+
+      <rect x="186" y="106" width="162" height="34" rx="4" fill="var(--bg-elevated)" stroke="var(--border-default)" />
+      <text x="267" y="127" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" fill="var(--text-secondary)">
+        OIDC 守卫 + R2 端侧直传
+      </text>
+    </svg>
+  )
+}
+
+{
+  variant === 'full' && diagram === 'quant-spine' && (
+    <figure class="diagram-figure">
+      <div class="diagram-scroll">
+        <svg
+          class="arch-diagram"
+          viewBox="0 0 864 340"
+          role="img"
+          aria-label="万象市场事实底座与白泽投研工作台物理隔离架构图"
+        >
+          <defs>
+            <marker id="arrow-accent-q" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M1 1L7 4L1 7Z" fill="var(--accent)" />
+            </marker>
+            <marker id="arrow-muted-q" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M1 1L7 4L1 7Z" fill="var(--text-muted)" />
+            </marker>
+          </defs>
+
+          <!-- Left Domain: WanXiang -->
+          <rect x="16" y="18" width="352" height="304" rx="6" fill="var(--bg-surface)" stroke="var(--border-strong)" />
+          <rect x="16" y="18" width="352" height="36" rx="6" fill="var(--bg-elevated)" />
+          <line x1="16" y1="54" x2="368" y2="54" stroke="var(--border-default)" />
+          <text x="32" y="41" font-size="13" font-weight="700" fill="var(--text-primary)">
+            万象 WanXiang · 客观市场事实底座
+          </text>
+
+          <rect x="32" y="72" width="152" height="62" rx="4" fill="var(--bg-subtle)" stroke="var(--border-default)" />
+          <text x="44" y="93" font-size="11.5" font-weight="600" fill="var(--text-primary)">高频行情通道</text>
+          <text x="44" y="111" font-size="10.5" font-family="var(--font-mono)" fill="var(--text-muted)">日线 / 分钟线采集</text>
+          <text x="44" y="125" font-size="10" font-family="var(--font-mono)" fill="var(--accent)">独立配额与故障域</text>
+
+          <rect x="198" y="72" width="154" height="62" rx="4" fill="var(--bg-subtle)" stroke="var(--border-default)" />
+          <text x="210" y="93" font-size="11.5" font-weight="600" fill="var(--text-primary)">参考资料通道</text>
+          <text x="210" y="111" font-size="10.5" font-family="var(--font-mono)" fill="var(--text-muted)">证券生命周期 / 日历</text>
+          <text x="210" y="125" font-size="10" font-family="var(--font-mono)" fill="var(--accent)">复权因子与分红事实</text>
+
+          <line x1="108" y1="134" x2="108" y2="158" stroke="var(--text-muted)" stroke-width="1.2" marker-end="url(#arrow-muted-q)" />
+          <line x1="275" y1="134" x2="275" y2="158" stroke="var(--text-muted)" stroke-width="1.2" marker-end="url(#arrow-muted-q)" />
+
+          <rect x="32" y="162" width="320" height="66" rx="4" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+          <text x="46" y="184" font-size="11.5" font-weight="600" fill="var(--text-primary)">
+            来源映射 → 领域准入校验 → 版本化事实表
+          </text>
+          <text x="46" y="203" font-size="10.5" font-family="var(--font-mono)" fill="var(--text-secondary)">
+            永久证券 UID · 显式 price_basis=qfq · 十进制无损精度
+          </text>
+          <text x="46" y="219" font-size="10" font-family="var(--font-mono)" fill="var(--text-muted)">
+            DB 角色三权分立：migration / writer / readonly_api
+          </text>
+
+          <rect x="32" y="246" width="320" height="56" rx="4" fill="var(--accent-tint)" stroke="var(--accent-border)" />
+          <text x="46" y="268" font-size="11" font-weight="600" fill="var(--accent)">硬边界：永不计算主观指标、永不发交易信号</text>
+          <text x="46" y="287" font-size="10" font-family="var(--font-mono)" fill="var(--text-secondary)">
+            Go 调度器落库 job_runs · 失败整批原子回滚
+          </text>
+
+          <!-- Cross-Domain Boundary Bus -->
+          <line x1="414" y1="18" x2="414" y2="322" stroke="var(--border-strong)" stroke-dasharray="5 4" />
+          <text x="414" y="13" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--text-muted)">
+            物理库隔离 · 零 ORM 共享
+          </text>
+
+          <line x1="368" y1="118" x2="456" y2="118" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arrow-accent-q)" />
+          <text x="414" y="108" text-anchor="middle" font-size="10" font-family="var(--font-mono)" font-weight="600" fill="var(--accent)">
+            只读 HTTP GET
+          </text>
+          <text x="414" y="133" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" fill="var(--text-muted)">
+            cursor 一致分页
+          </text>
+
+          <line
+            x1="368"
+            y1="216"
+            x2="456"
+            y2="216"
+            stroke="var(--accent)"
+            stroke-width="1.8"
+            stroke-dasharray="5 3"
+            marker-end="url(#arrow-accent-q)"
+          />
+          <text x="414" y="205" text-anchor="middle" font-size="10" font-family="var(--font-mono)" font-weight="600" fill="var(--accent)">
+            幂等收盘事件
+          </text>
+          <text x="414" y="232" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" fill="var(--text-muted)">
+            event_id + digest
+          </text>
+
+          <!-- Right Domain: BaiZe -->
+          <rect x="462" y="18" width="386" height="304" rx="6" fill="var(--bg-surface)" stroke="var(--accent-border)" />
+          <rect x="462" y="18" width="386" height="36" rx="6" fill="var(--accent-tint)" />
+          <line x1="462" y1="54" x2="848" y2="54" stroke="var(--accent-border)" />
+          <text x="478" y="41" font-size="13" font-weight="700" fill="var(--accent)">
+            白泽 BaiZe · 无未来函数投研与模拟决策台
+          </text>
+
+          <rect x="478" y="72" width="354" height="62" rx="4" fill="var(--bg-subtle)" stroke="var(--border-default)" />
+          <text x="492" y="93" font-size="11.5" font-weight="600" fill="var(--text-primary)">
+            截面因子计算与修订重算（Point-in-Time）
+          </text>
+          <text x="492" y="111" font-size="10.5" font-family="var(--font-mono)" fill="var(--text-secondary)">
+            唯一键 (stock_code, trade_date) · 仅收 qfq · 空窗即失败
+          </text>
+          <text x="492" y="126" font-size="10" font-family="var(--font-mono)" fill="var(--text-muted)">
+            修订从最早受影响日起算 · 同字节重投零重复落库
+          </text>
+
+          <line x1="655" y1="134" x2="655" y2="158" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-accent-q)" />
+
+          <rect x="478" y="162" width="170" height="66" rx="4" fill="var(--bg-subtle)" stroke="var(--border-default)" />
+          <text x="492" y="184" font-size="11.5" font-weight="600" fill="var(--text-primary)">模拟委托撮合</text>
+          <text x="492" y="202" font-size="10" font-family="var(--font-mono)" fill="var(--text-secondary)">T+1 制度 + 真实税费</text>
+          <text x="492" y="218" font-size="10" font-family="var(--font-mono)" fill="var(--text-muted)">涨跌停 / 停牌不可成交</text>
+
+          <rect x="662" y="162" width="170" height="66" rx="4" fill="var(--bg-subtle)" stroke="var(--border-default)" />
+          <text x="676" y="184" font-size="11.5" font-weight="600" fill="var(--text-primary)">独立净值估值</text>
+          <text x="676" y="202" font-size="10" font-family="var(--font-mono)" fill="var(--text-secondary)">撮合 ⊥ NAV 解耦刷新</text>
+          <text x="676" y="218" font-size="10" font-family="var(--font-mono)" fill="var(--text-muted)">影子盘样本外盲测</text>
+
+          <rect x="478" y="246" width="354" height="56" rx="4" fill="var(--bg-elevated)" stroke="var(--border-default)" />
+          <text x="492" y="268" font-size="11" font-weight="600" fill="var(--text-primary)">
+            数据诚实性门禁：缺数显式渲染「—」，绝不伪装为 0
+          </text>
+          <text x="492" y="287" font-size="10" font-family="var(--font-mono)" fill="var(--text-secondary)">
+            曲线遇缺断线不插值 · 样本 n &lt; 30 降级中性提示 · 永不接实盘券商
+          </text>
+        </svg>
+      </div>
+      {(captionZh || captionEn) && (
+        <figcaption class="diagram-caption">
+          <span>{captionZh}</span>
+          {captionEn && <span>{captionEn}</span>}
+        </figcaption>
+      )}
+    </figure>
+  )
+}
+
+{
+  variant === 'full' && diagram === 'agent-control' && (
+    <figure class="diagram-figure">
+      <div class="diagram-scroll">
+        <svg
+          class="arch-diagram"
+          viewBox="0 0 820 350"
+          role="img"
+          aria-label="零Token有限状态机控制面与多机异构CLI协同架构图"
+        >
+          <defs>
+            <marker id="arrow-accent-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M1 1L7 4L1 7Z" fill="var(--accent)" />
+            </marker>
+          </defs>
+
+          <!-- Top Layer: Human Lead & Plan Gate -->
+          <rect x="18" y="16" width="784" height="54" rx="5" fill="var(--bg-surface)" stroke="var(--border-strong)" />
+          <text x="36" y="39" font-size="12.5" font-weight="700" fill="var(--text-primary)">
+            1. 人类架构入口 · 反顺从前置质询（Discussion &amp; Plan Before Work）
+          </text>
+          <text x="36" y="57" font-size="10.5" font-family="var(--font-mono)" fill="var(--text-secondary)">
+            先挑战伪需求与早产抽象 → 异构模型只读挑方案漏洞 → 人类拍板锁死 Goal / Non-Goals / Acceptance
+          </text>
+
+          <line x1="410" y1="70" x2="410" y2="96" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-accent-a)" />
+
+          <!-- Second Layer: 0-Token Deterministic Control Plane -->
+          <rect x="18" y="100" width="784" height="68" rx="5" fill="var(--accent-tint)" stroke="var(--accent-border)" />
+          <text x="36" y="124" font-size="12.5" font-weight="700" fill="var(--accent)">
+            2. 0-Token 确定性有限状态机控制面（严禁大模型轮询派单）
+          </text>
+          <text x="36" y="144" font-size="10.5" font-family="var(--font-mono)" fill="var(--text-primary)">
+            事件验签唤醒 → 校验 blocked_by 真依赖 → 按物理能力标签 + 共享 Runtime 实时空槽迟绑定指派
+          </text>
+          <text x="36" y="159" font-size="10" font-family="var(--font-mono)" fill="var(--text-secondary)">
+            仅 3 类真人类决策（外部实名/生产变更/方向二选一）可置 blocked 并单次卡片通知，彻底杜绝伪人阻塞
+          </text>
+
+          <!-- Dispatch Arrows -->
+          <line x1="150" y1="168" x2="150" y2="196" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent-a)" />
+          <line x1="410" y1="168" x2="410" y2="196" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent-a)" />
+          <line x1="670" y1="168" x2="670" y2="196" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent-a)" />
+
+          <!-- Third Layer: 3 Orthogonal Execution Seats -->
+          <rect x="18" y="200" width="244" height="84" rx="5" fill="var(--bg-surface)" stroke="var(--border-strong)" />
+          <text x="32" y="223" font-size="12" font-weight="700" fill="var(--text-primary)">桌面可写执行池</text>
+          <text x="32" y="241" font-size="10" font-family="var(--font-mono)" fill="var(--accent)">capability: repo_write | gui</text>
+          <text x="32" y="258" font-size="10" font-family="var(--font-mono)" fill="var(--text-secondary)">隔离工作树 + 候选分支推送</text>
+          <text x="32" y="274" font-size="10" font-family="var(--font-mono)" fill="var(--text-muted)">本地跑通 gate.sh --skip-db</text>
+
+          <rect x="288" y="200" width="244" height="84" rx="5" fill="var(--bg-surface)" stroke="var(--accent-border)" />
+          <text x="302" y="223" font-size="12" font-weight="700" fill="var(--text-primary)">非作者异构只读独审席</text>
+          <text x="302" y="241" font-size="10" font-family="var(--font-mono)" fill="var(--accent)">绑定 40 位 Commit SHA</text>
+          <text x="302" y="258" font-size="10" font-family="var(--font-mono)" fill="var(--text-secondary)">写码与审阅模型强制异构</text>
+          <text x="302" y="274" font-size="10" font-family="var(--font-mono)" fill="var(--text-muted)">只拦截确凿 P0/P1 与治标兜底</text>
+
+          <rect x="558" y="200" width="244" height="84" rx="5" fill="var(--bg-surface)" stroke="var(--border-strong)" />
+          <text x="572" y="223" font-size="12" font-weight="700" fill="var(--text-primary)">只读部署与真库验真节点</text>
+          <text x="572" y="241" font-size="10" font-family="var(--font-mono)" fill="var(--accent)">zero repo_write · 隔离测试角</text>
+          <text x="572" y="258" font-size="10" font-family="var(--font-mono)" fill="var(--text-secondary)">2.5G cgroup 限流增量构建</text>
+          <text x="572" y="274" font-size="10" font-family="var(--font-mono)" fill="var(--text-muted)">current/prev 软链 + SHA 对账</text>
+
+          <line x1="262" y1="242" x2="284" y2="242" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-accent-a)" />
+          <line x1="532" y1="242" x2="554" y2="242" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-accent-a)" />
+
+          <!-- Bottom Bar: 4-Tier SSOT Invariant -->
+          <rect x="18" y="300" width="784" height="36" rx="4" fill="var(--bg-elevated)" stroke="var(--border-default)" />
+          <text x="410" y="322" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--text-secondary)">
+            四端解耦 SSOT：通用标准仓 ⊥ 宿主控制面仓 ⊥ 调度零感知业务仓（.md ≤ 40KiB）⊥ 过程证据留 PR 不入 Git
+          </text>
+        </svg>
+      </div>
+      {(captionZh || captionEn) && (
+        <figcaption class="diagram-caption">
+          <span>{captionZh}</span>
+          {captionEn && <span>{captionEn}</span>}
+        </figcaption>
+      )}
+    </figure>
+  )
+}
+
+{
+  variant === 'full' && diagram === 'multiplatform-matrix' && (
+    <figure class="diagram-figure">
+      <div class="diagram-scroll">
+        <svg
+          class="arch-diagram"
+          viewBox="0 0 820 336"
+          role="img"
+          aria-label="多端产品矩阵强契约收敛与反膨胀双环境架构图"
+        >
+          <defs>
+            <marker id="arrow-accent-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M1 1L7 4L1 7Z" fill="var(--accent)" />
+            </marker>
+          </defs>
+
+          <!-- Top Row: Delivery Surfaces -->
+          <rect x="18" y="18" width="184" height="68" rx="5" fill="var(--bg-surface)" stroke="var(--border-strong)" />
+          <text x="32" y="42" font-size="12" font-weight="700" fill="var(--text-primary)">桌面与响应式 Web</text>
+          <text x="32" y="60" font-size="10" font-family="var(--font-mono)" fill="var(--text-secondary)">React + TS (strict) + Vite</text>
+          <text x="32" y="75" font-size="9.5" font-family="var(--font-mono)" fill="var(--text-muted)">白泽 / 万象 / 九尾后台</text>
+
+          <rect x="218" y="18" width="184" height="68" rx="5" fill="var(--bg-surface)" stroke="var(--border-strong)" />
+          <text x="232" y="42" font-size="12" font-weight="700" fill="var(--text-primary)">微信小程序矩阵</text>
+          <text x="232" y="60" font-size="10" font-family="var(--font-mono)" fill="var(--text-secondary)">Taro (React + TS)</text>
+          <text x="232" y="75" font-size="9.5" font-family="var(--font-mono)" fill="var(--text-muted)">天马 / 造梦 / 美芽 / 晓词</text>
+
+          <rect x="418" y="18" width="184" height="68" rx="5" fill="var(--bg-surface)" stroke="var(--border-strong)" />
+          <text x="432" y="42" font-size="12" font-weight="700" fill="var(--text-primary)">iOS / Android 壳层</text>
+          <text x="432" y="60" font-size="10" font-family="var(--font-mono)" fill="var(--text-secondary)">Capacitor 复用 Web 产物</text>
+          <text x="432" y="75" font-size="9.5" font-family="var(--font-mono)" fill="var(--text-muted)">拒绝无原生刚需重开 RN</text>
+
+          <rect x="618" y="18" width="184" height="68" rx="5" fill="var(--bg-surface)" stroke="var(--border-strong)" />
+          <text x="632" y="42" font-size="12" font-weight="700" fill="var(--text-primary)">零进程静态出版站</text>
+          <text x="632" y="60" font-size="10" font-family="var(--font-mono)" fill="var(--text-secondary)">Astro + Pagefind</text>
+          <text x="632" y="75" font-size="9.5" font-family="var(--font-mono)" fill="var(--text-muted)">文穹 StorySky / 技术主站</text>
+
+          <!-- Thin Contract Seam -->
+          <rect x="18" y="106" width="784" height="50" rx="5" fill="var(--accent-tint)" stroke="var(--accent-border)" />
+          <text x="410" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">
+            薄共享接缝（Thin Shared Seam）：拒绝手搓跨端大一统 UI 组件库
+          </text>
+          <text x="410" y="146" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--text-primary)">
+            仅共享 --st-* CSS Design Tokens + 四态交互契约 + OpenAPI 生成类型 / Zod 边界运行时校验
+          </text>
+
+          <line x1="210" y1="156" x2="210" y2="180" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent-m)" />
+          <line x1="610" y1="156" x2="610" y2="180" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent-m)" />
+
+          <!-- Backend & Shared Infra -->
+          <rect x="18" y="184" width="380" height="76" rx="5" fill="var(--bg-surface)" stroke="var(--border-strong)" />
+          <text x="34" y="208" font-size="12" font-weight="700" fill="var(--text-primary)">
+            双语言强类型后端（按问题域分工，零胶水层）
+          </text>
+          <text x="34" y="228" font-size="10.5" font-family="var(--font-mono)" fill="var(--text-secondary)">
+            Go：高并发网关 / 订单事务 / 确定性调度器
+          </text>
+          <text x="34" y="246" font-size="10.5" font-family="var(--font-mono)" fill="var(--text-secondary)">
+            Python 3.12 + Pydantic v2：量化因子 / 数据与 AI 管线
+          </text>
+
+          <rect x="422" y="184" width="380" height="76" rx="5" fill="var(--bg-surface)" stroke="var(--border-strong)" />
+          <text x="438" y="208" font-size="12" font-weight="700" fill="var(--text-primary)">
+            反膨胀共享基建（砍掉 Redis / Celery / Sentry）
+          </text>
+          <text x="438" y="228" font-size="10.5" font-family="var(--font-mono)" fill="var(--text-secondary)">
+            PostgreSQL (pgvector + FOR UPDATE SKIP LOCKED 作业表)
+          </text>
+          <text x="438" y="246" font-size="10.5" font-family="var(--font-mono)" fill="var(--text-secondary)">
+            Logto OIDC 薄守卫 · R2 端侧压缩直传 · journald 确定性巡检
+          </text>
+
+          <!-- Governance Ratchet Bar -->
+          <rect x="18" y="278" width="784" height="40" rx="4" fill="var(--bg-elevated)" stroke="var(--border-default)" />
+          <text x="410" y="302" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--text-secondary)">
+            长期防腐化棘轮：仅维护 Dev + Prod 双环境（同实例隔离 _test_dba）· 根 VERSION vX.YY.ZZZ 单一真源 · check-repo-hygiene
+          </text>
+        </svg>
+      </div>
+      {(captionZh || captionEn) && (
+        <figcaption class="diagram-caption">
+          <span>{captionZh}</span>
+          {captionEn && <span>{captionEn}</span>}
+        </figcaption>
+      )}
+    </figure>
+  )
+}

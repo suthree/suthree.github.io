@@ -1,0 +1,166 @@
+---
+import Icon from './Icon.astro';
+---
+
+<dialog class="search-dialog" id="site-search-dialog" aria-label="全站静态全文检索">
+  <div class="search-head">
+    <Icon name="search" size={16} />
+    <input
+      type="search"
+      id="site-search-input"
+      class="search-input"
+      placeholder="检索架构案例、跨域契约、工程不变量..."
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <button type="button" class="search-close" id="close-search-btn" aria-label="关闭检索">
+      ESC
+    </button>
+  </div>
+  <div class="search-body" id="site-search-results" role="listbox" aria-label="检索结果">
+    <p class="search-status">输入关键词检索架构案例与工程准则（纯本地静态索引，零外部请求）</p>
+  </div>
+</dialog>
+
+<script is:inline>
+  (function () {
+    var dialog = document.getElementById('site-search-dialog');
+    var openBtn = document.getElementById('open-search-btn');
+    var closeBtn = document.getElementById('close-search-btn');
+    var input = document.getElementById('site-search-input');
+    var resultsBox = document.getElementById('site-search-results');
+    if (!dialog || !input || !resultsBox) return;
+
+    var pfPromise = null;
+    var activeIdx = -1;
+
+    function loadPagefind() {
+      if (!pfPromise) {
+        pfPromise = import('/pagefind/pagefind.js')
+          .then(function (mod) {
+            if (mod && typeof mod.init === 'function') mod.init();
+            return mod;
+          })
+          .catch(function (err) {
+            pfPromise = null;
+            throw err;
+          });
+      }
+      return pfPromise;
+    }
+
+    function openSearch() {
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+      input.focus();
+      input.select();
+      loadPagefind().catch(function () {});
+    }
+
+    function closeSearch() {
+      if (dialog.open) dialog.close();
+    }
+
+    if (openBtn) openBtn.addEventListener('click', openSearch);
+    if (closeBtn) closeBtn.addEventListener('click', closeSearch);
+
+    dialog.addEventListener('click', function (e) {
+      var rect = dialog.getBoundingClientRect();
+      var outside =
+        e.clientX < rect.left ||
+        e.clientX > rect.right ||
+        e.clientY < rect.top ||
+        e.clientY > rect.bottom;
+      if (outside) closeSearch();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (dialog.open) closeSearch();
+        else openSearch();
+      }
+    });
+
+    function updateHighlight() {
+      var items = resultsBox.querySelectorAll('.search-hit');
+      items.forEach(function (el, idx) {
+        el.setAttribute('data-active', idx === activeIdx ? 'true' : 'false');
+        if (idx === activeIdx) el.scrollIntoView({ block: 'nearest' });
+      });
+    }
+
+    input.addEventListener('keydown', function (e) {
+      var items = resultsBox.querySelectorAll('.search-hit');
+      if (!items.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        activeIdx = (activeIdx + 1) % items.length;
+        updateHighlight();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        activeIdx = (activeIdx - 1 + items.length) % items.length;
+        updateHighlight();
+      } else if (e.key === 'Enter' && activeIdx >= 0 && items[activeIdx]) {
+        e.preventDefault();
+        window.location.href = items[activeIdx].getAttribute('href');
+      }
+    });
+
+    var seq = 0;
+    input.addEventListener('input', function () {
+      var q = input.value.trim();
+      var mySeq = ++seq;
+      activeIdx = -1;
+      if (!q) {
+        resultsBox.innerHTML =
+          '<p class="search-status">输入关键词检索架构案例与工程准则（纯本地静态索引，零外部请求）</p>';
+        return;
+      }
+      resultsBox.innerHTML = '<p class="search-status">正在检索静态索引...</p>';
+      loadPagefind()
+        .then(function (pf) {
+          return pf.search(q);
+        })
+        .then(function (search) {
+          if (mySeq !== seq) return;
+          if (!search || !search.results || search.results.length === 0) {
+            resultsBox.innerHTML =
+              '<p class="search-status">未找到匹配条目，请尝试缩写词或技术代号（如 万象、白泽、状态机、契约）。</p>';
+            return;
+          }
+          return Promise.all(
+            search.results.slice(0, 8).map(function (r) {
+              return r.data();
+            }),
+          ).then(function (items) {
+            if (mySeq !== seq) return;
+            resultsBox.innerHTML = '';
+            items.forEach(function (item, idx) {
+              var a = document.createElement('a');
+              a.className = 'search-hit';
+              a.href = item.url;
+              a.setAttribute('role', 'option');
+              a.setAttribute('data-active', idx === 0 ? 'true' : 'false');
+              var title = document.createElement('span');
+              title.className = 'search-hit-title';
+              title.textContent = (item.meta && item.meta.title) || item.url;
+              var excerpt = document.createElement('span');
+              excerpt.className = 'search-hit-excerpt';
+              excerpt.innerHTML = item.excerpt || '';
+              a.appendChild(title);
+              a.appendChild(excerpt);
+              resultsBox.appendChild(a);
+            });
+            activeIdx = 0;
+          });
+        })
+        .catch(function () {
+          if (mySeq !== seq) return;
+          resultsBox.innerHTML =
+            '<p class="search-status">本地开发态尚未生成 Pagefind 索引；执行 pnpm run build 后即可启用全文检索。</p>';
+        });
+    });
+  })();
+</script>

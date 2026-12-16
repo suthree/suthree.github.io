@@ -1,0 +1,117 @@
+---
+caseId: "CASE-02"
+order: 2
+codename: "四端正交控制面 · 0-Token FSM"
+title: "零 Token 轮询的确定性研发控制面：多机异构 CLI 自治协同与四端正交治理"
+titleEn: "Zero-Token Deterministic Control Plane: Multi-Host Heterogeneous Agent Orchestration & 4-Tier SSOT"
+domain: "多智能体研发工程控制面"
+domainEn: "AI Engineering Systems"
+publishedAt: "2026-12-16"
+updatedAt: "2026-12-16"
+readingMinutes: 10
+math: true
+diagramKey: "agent-control"
+summaryZh: "摒弃用大模型轮询派单的重型多 Agent 编排框架，用 0-Token 有限状态机按真实物理能力标签（可写构建、GUI 静默窗口、只读隔离真库、合入权限）与实时剩余容量迟绑定调度跨操作系统异构 CLI；结合「业务仓对调度器 100% 零感知」的四端正交 SSOT 与固定 40 位 SHA 异构独审，实现低熵、可审计的自治交付闭环。"
+summaryEn: "Replacing LLM-polled orchestration frameworks with a zero-token finite-state control plane, capability-based late-binding across macOS/Windows/Linux CLI seats, scheduler-agnostic repositories, and 40-char SHA heterogeneous code reviews."
+constraints:
+  - "多宿主物理异构：同时纳管桌面工作站（macOS / Windows，具备本地构建与 GUI 验收能力）与常驻 Linux 服务器（只读控制面与隔离数据库节点）。"
+  - "低推理损耗与零空转：日常无工单变更或依赖未解时大模型 Token 消耗必须严格为 0。"
+  - "防同源盲区与防仓库腐化：禁止同一模型自写自审；禁止将智能体过程日志与调度配置污染进业务代码仓。"
+invariants:
+  - "0-Token 确定性迟绑定派单"
+  - "业务仓对调度器 100% 零感知"
+  - "固定 40 位 SHA 异构交叉独审"
+  - "仅 3 类真人类边界可挂阻塞"
+nonGoals:
+  - "不自研二次包装的套壳 Agent SDK 或中心化提示词黑盒平台。"
+  - "不在常驻部署服务器上赋予任何业务代码写权限（服务器严格保持 zero repo_write）。"
+stack:
+  - "Python 3.12 FSM"
+  - "Bash 3.2+ Portable Gate"
+  - "Git Worktrees"
+  - "Systemd / Cgroups"
+  - "Heterogeneous Native CLIs"
+---
+
+import ArchDiagram from '../../components/ArchDiagram.astro';
+
+## 反常识起点：为什么大多数「多 Agent 研发框架」越跑越慢且越改越乱
+
+当工程团队尝试把多个 AI 编码工具接入日常研发流时，最容易踩入两个结构性陷阱：
+
+1. **把概率模型当确定性调度器用**：让一个常驻「主管 Agent」每隔几分钟轮询任务列表、阅读长对话历史来决定派谁干活。这不仅在空转期持续燃烧高昂上下文 Token，更致命的是模型会在长上下文中遗忘依赖顺序、重复派发已被认领的工单，或在遇到普通环境报错时轻易停工找人（伪人阻塞）。
+2. **业务代码仓被 Agent 规则与过程垃圾淹没**：每个仓库塞满成百上千行的角色设定、工作树路径约定、`MEMORY.md` 与测试截图日志。不出两周，跨十几个仓库的规则副本就开始互相漂移，模型读到的全是过期的僵尸指令。
+
+我们的解法完全反其道而行：**把一切能用确定性逻辑表达的调度、锁、容量控制与门禁收归 0-Token 有限状态机（FSM）与可移植脚本；把业务仓库彻底剥离为对调度器 100% 零感知的纯净代码树。**
+
+<ArchDiagram
+  diagram="agent-control"
+  variant="full"
+  captionZh="图 1 · 反顺从前置质询、0-Token 确定性状态机迟绑定派工与固定 SHA 异构独审全链路拓扑"
+  captionEn="Fig 1 · Zero-Token Finite-State Control Plane & Heterogeneous SHA-Pinned Verification Pipeline"
+/>
+
+## 0-Token 确定性迟绑定状态机（Capability-Based Late Binding）
+
+控制面常驻于只读 Linux 节点，平时零模型调用，仅由签名验证通过的 Git / 工单事件唤醒确定性状态机。我们废除了按操作系统名称或固定席位名硬编码派工的做法，改为**按真实物理能力标签与共享运行时剩余容量迟绑定（Late Binding）**。
+
+设席位全集为 $\mathcal{S}$，每个席位 $s \in \mathcal{S}$ 通过探活上报其物理能力集 $\mathcal{C}(s) \subseteq \{\texttt{repo\_write}, \texttt{browser\_gui}, \texttt{readonly\_db}, \texttt{pr\_merge}, \texttt{host\_ops}\}$、当前活跃运行数 $A(s)$、共享运行时并发上限 $K(s)$ 以及本地静默时间窗谓词 $Q(s, \tau)$（例如桌面端在前台工作时段免受后台 GUI 自动化抢占焦点）。对于任意待派发任务 $j$（所需能力集 $\mathcal{C}_{\text{req}}(j)$，前置阻塞依赖集 $\mathcal{B}(j)$），状态机在时刻 $\tau$ 计算合格候选池 $\mathcal{E}(j, \tau)$：
+
+$$
+\mathcal{E}(j, \tau) = \Bigl\{\, s \in \mathcal{S}_{\text{online}} \;\Big|\; \mathcal{B}(j) = \varnothing \;\land\; \mathcal{C}_{\text{req}}(j) \subseteq \mathcal{C}(s) \;\land\; K(s) - A(s) > 0 \;\land\; \neg\bigl(\texttt{browser\_gui} \in \mathcal{C}_{\text{req}}(j) \land Q(s, \tau)\bigr) \Bigr\}
+$$
+
+仅当 $\mathcal{E}(j, \tau) \neq \varnothing$ 时，状态机才执行原子指派并唤醒目标宿主上的原生 CLI 执行单步闭环；若某桌面节点休眠离线，下次唤醒即自动按相同契约改派其他在线合格席位。整个流转过程 **0 大模型 Token 消耗、100% 幂等可重放**。
+
+### 严防「伪人阻塞」的三类真人类边界
+
+自治研发流最怕执行席遇到缺测试库配置或小部署改动就挂起等人类回复。我们在协议层锁死了**模型自主闭环 vs 人工介入**的硬边界——一切纯技术实现、单测补齐与开发态部署配套，必须由具备对应能力标签的席位走 PR + 异构审阅自主闭环；**仅限以下 3 类不可逾越的外部/主权动作**允许置为 `blocked` 并向人类推送**单次**结构化通知卡（写清「需人类执行哪 1 步 + 直达链接」，发完即静默等待，严禁重复轰炸）：
+
+1. **物理真机或第三方实名强交互**（如移动端扫码鉴权、外部平台实名认证）；
+2. **Production 生产环境变更、真实资金付费或不可逆生产数据清理**；
+3. **涉及产品核心定位改变的真方向二选一**。
+
+## 四端解耦 SSOT：业务仓对调度器 100% 零感知
+
+为同时治理十余个活跃代码仓而不产生规则漂移，工程资产按生命周期被物理拆分为四个正交端，任何一端严禁越界双写：
+
+| 正交分层 | 唯一承载真源 | 核心职责 | 机械拦截禁令（`check-repo-hygiene`） |
+| --- | --- | --- | --- |
+| **通用标准端** | 独立工程规范参考仓 | 跨仓架构原则、技术栈默认收敛表、异构交接协议 | 严禁存放任何环境密钥、真实宿主拓扑或重型共享业务 SDK |
+| **宿主控制面端** | 基础设施代码真源仓 | 三端声明式环境同步器、精选技能唯一本体、状态机与确定性运维脚本 | 桌面全量软链，常驻服务器仅挂只读排障能力，严禁明文凭据入库 |
+| **业务代码端** | 各独立业务 Git 仓 | 纯业务源码、领域契约、极简 ADR、≤ 25 行本地入口 `AGENTS.md`、三档 `gate.sh` | **对调度器、工作树路径与席位编制 100% 零感知**；单仓 `.md` 总量硬顶 ≤ 40KiB |
+| **过程记忆端** | Issue / PR 评论流 | 门禁输出日志、截图证据、同 SHA 审阅结论与发布对账单 | 严禁向 Git 树提交 `docs/evidence/`、`docs/plans/`、`MEMORY.md` 或门禁日志 |
+
+这种切分带来了一个极强的架构收益：**即使明天彻底更换底层任务看板或替换某款 CLI 工具，所有业务代码仓一行代码、一行文档都无需修改。**
+
+## 三档跨平台门禁与「固定 40 位 SHA 异构交叉独审」
+
+所有仓库统一暴露跨 macOS、Windows（Git Bash）与 Linux 零方言差异的 `scripts/gate.sh`，按反馈环路分为三档：
+
+- `bash scripts/gate.sh --fast`：毫秒/秒级编码内环，执行代码卫生棘轮、静态类型检查与核心纯逻辑快测，跳过耗时前端打包与真库连接；
+- `bash scripts/gate.sh --skip-db`：**桌面客户端免容器标准交付门禁**，无需在开发机拉起重量级本地数据库容器即可完整跑通单测、完整前端构建与契约校验；
+- **隔离角色真库验真**：涉及 Schema 迁移与复杂 SQL 时，在只读部署节点本地通过专用隔离测试角色（`<project>_test_dba`，仅对同实例隔离测试库拥有 DDL/DML 权，**对现役开发库与生产库零写权**）执行迁移与真库回归。
+
+### 拒绝同模型自审盲区
+
+同一模型家族对自己生成的代码往往共享相同的边界遗漏（例如并发竞态、未覆盖的空指针分支或为了过测试而加的外层 `try/except` 治标兜底）。因此，任何候选分支在本地门禁绿灯后，交审回执必须锁定完整 **40 位 Git Commit SHA**，并强制路由给**非作者的异构模型席位**以原生只读沙箱审查全量 `git diff <base>...<head>`：
+
+```yaml
+# 脱敏示意：跨席位交审与异常停转的最小确定性契约（上限 ≤ 2 轮返修防死循环）
+candidate: repo-slug#PR-42 @ 9f8bc31e7a204d6c81f0b5e4a92c1d7e6f5a4b3c
+delivered_contracts: 单向只读分页游标契约 + 空窗失败回滚不变量
+touched_files: [backend/storage.py, backend/test_storage.py]
+gate_receipt: bash scripts/gate.sh --skip-db => PASS (exit=0)
+review_policy: heterogeneous_readonly_only (block on P0/P1 or unmarked workaround)
+```
+
+审阅席只抓确凿的 P0/P1 阻塞缺陷、越界改动与未标注根因清理条件的临时兜底；若同一 PR 连续两轮返修仍未收敛，状态机立即熔断空转并转入异常分诊，绝不允许两个模型在评论区无限盖楼消耗算力。代码合入后，部署节点在 `2.5G` cgroup 内存硬限流下完成增量构建与 `current/prev` 软链原子切流，并校验线上 `/healthz` 返回的 `revision` 与目标 40 位 SHA 严格一致后方可自动结单。
+
+## 关键架构取舍对照（Trade-off Matrix）
+
+| 架构决策维度 | 采纳方案（Chosen） | 拒绝方案（Rejected） | 核心工程依据 |
+| --- | --- | --- | --- |
+| **任务编排引擎** | 事件唤醒的 0-Token 确定性状态机 + 能力标签迟绑定 | 常驻 Supervisor LLM 轮询调度、多智能体自由群聊协商 | 调度是确定性约束满足问题，用概率模型轮询既昂贵又不可复现 |
+| **执行器封装层** | 直接调用各工具原生 CLI 原语 + 标准输入输出契约 | 自建一层重型 Python Agent Wrapper SDK | 原生 CLI 演进最快且沙箱权限成熟，薄契约零维护包袱 |
+| **代码审阅机制** | 固定 40 位 SHA 的跨模型家族异构只读独审（≤ 2 轮熔断） | 同模型自我反思（Self-Reflection）或多轮无上限互评 | 异构模型能有效击穿同源训练盲区，硬轮次上限防止无效算力死锁 |
+| **常驻服务器权限** | 部署节点严格保持只读（`zero repo_write`），仅桌面工作树可写 | 直接在云端服务器挂可写 Agent 边改边发 | 物理隔离「代码生产权」与「运行托管权」，杜绝线上环境漂移与热改事故 |

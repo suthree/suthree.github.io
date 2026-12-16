@@ -1,0 +1,128 @@
+---
+import Icon from './Icon.astro';
+
+const pathname = Astro.url.pathname;
+const isHome = pathname === '/';
+const isCases = pathname.startsWith('/cases/');
+const isPrinciples = pathname.startsWith('/principles/');
+---
+
+<header class="masthead">
+  <div class="shell masthead-inner">
+    <div class="masthead-left">
+      <a href="/" class="brand-link" aria-label="suthree 首页">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>suthree</span>
+      </a>
+
+      <nav class="nav-cluster" aria-label="主导航">
+        <a
+          href="/#cases"
+          class="nav-link"
+          aria-current={isHome || isCases ? 'page' : undefined}
+        >
+          架构案例
+        </a>
+        <a
+          href="/principles/"
+          class="nav-link"
+          aria-current={isPrinciples ? 'page' : undefined}
+        >
+          工程准则
+        </a>
+      </nav>
+    </div>
+
+    <div class="tools-cluster">
+      <button
+        type="button"
+        class="search-trigger"
+        id="open-search-btn"
+        aria-label="全文检索 (Command+K)"
+        aria-haspopup="dialog"
+      >
+        <Icon name="search" size={14} />
+        <span class="search-label-text">检索</span>
+        <kbd class="search-kbd">⌘K</kbd>
+      </button>
+
+      <div class="theme-segmented" role="group" aria-label="界面主题切换">
+        <button
+          type="button"
+          class="theme-btn"
+          data-set-theme="light"
+          title="浅色主题 (Light)"
+          aria-label="切换为浅色主题"
+          aria-pressed="false"
+        >
+          <Icon name="sun" size={14} />
+        </button>
+        <button
+          type="button"
+          class="theme-btn"
+          data-set-theme="dark"
+          title="深色主题 (Dark)"
+          aria-label="切换为深色主题"
+          aria-pressed="false"
+        >
+          <Icon name="moon" size={14} />
+        </button>
+        <button
+          type="button"
+          class="theme-btn"
+          data-set-theme="auto"
+          title="跟随系统 (Auto)"
+          aria-label="切换为跟随系统主题"
+          aria-pressed="true"
+        >
+          <Icon name="monitor" size={14} />
+        </button>
+      </div>
+
+      <a href="/rss.xml" class="icon-link" title="RSS 订阅" aria-label="RSS 订阅">
+        <Icon name="rss" size={14} />
+      </a>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (function () {
+    var media = window.matchMedia('(prefers-color-scheme: dark)');
+    var buttons = document.querySelectorAll('[data-set-theme]');
+
+    function applyTheme(pref) {
+      var isDark = pref === 'dark' || (pref === 'auto' && media.matches);
+      var resolved = isDark ? 'dark' : 'light';
+      document.documentElement.dataset.theme = resolved;
+      document.documentElement.dataset.themePref = pref;
+      var meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', isDark ? '#0c0f14' : '#f4f6f9');
+      buttons.forEach(function (btn) {
+        var active = btn.getAttribute('data-set-theme') === pref;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
+    var initialPref = 'auto';
+    try {
+      initialPref = localStorage.getItem('suthree.theme') || 'auto';
+    } catch (_) {}
+    applyTheme(initialPref);
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var next = btn.getAttribute('data-set-theme') || 'auto';
+        try {
+          localStorage.setItem('suthree.theme', next);
+        } catch (_) {}
+        applyTheme(next);
+      });
+    });
+
+    media.addEventListener('change', function () {
+      var cur = document.documentElement.dataset.themePref || 'auto';
+      if (cur === 'auto') applyTheme('auto');
+    });
+  })();
+</script>

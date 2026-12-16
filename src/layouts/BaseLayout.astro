@@ -1,0 +1,34 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Masthead from '../components/Masthead.astro';
+import Footer from '../components/Footer.astro';
+import SearchDialog from '../components/SearchDialog.astro';
+import '../styles/ledger.css';
+
+interface Props {
+  title?: string;
+  description: string;
+  math?: boolean;
+  ogType?: 'website' | 'article';
+}
+
+const { title, description, math = false, ogType = 'website' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <BaseHead title={title} description={description} math={math} ogType={ogType} />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">跳至主内容</a>
+    <Masthead />
+    <main id="main-content">
+      <div class="shell">
+        <slot />
+      </div>
+    </main>
+    <Footer />
+    <SearchDialog />
+  </body>
+</html>

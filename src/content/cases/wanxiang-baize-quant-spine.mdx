@@ -1,0 +1,127 @@
+---
+caseId: "CASE-01"
+order: 1
+codename: "万象 WanXiang × 白泽 BaiZe"
+title: "万象 × 白泽：事实与判断物理隔离的市场数据底座与无未来函数投研闭环"
+titleEn: "Physical Isolation of Market Facts and Research Judgments: Point-in-Time Data Spine & Simulation Ledger"
+domain: "量化数据与投研基础设施"
+domainEn: "Quant Infrastructure"
+publishedAt: "2026-12-16"
+updatedAt: "2026-12-16"
+readingMinutes: 9
+math: true
+diagramKey: "quant-spine"
+summaryZh: "将客观市场事实采集清洗（万象）与主观因子计算、样本外回测及模拟账本（白泽）拆分为物理隔离的双系统：通过单向只读接口、幂等批次收盘事件流、最早修订日起算不变量与「缺数显 —、绝不伪装为 0」的数据诚实性契约，在零昂贵商业终端绑定下实现可复核的投研纪律闭环。"
+summaryEn: "Decoupling objective market fact ingestion (WanXiang) from point-in-time factor computation and cost-aware simulation ledgers (BaiZe) via unidirectional read-only HTTP contracts, idempotent batch events, and strict missing-data honesty."
+constraints:
+  - "低固定成本运行：优先组合稳定公开/免费行情通道与分源参考资料，不绑定高昂商业金融终端。"
+  - "严格无未来函数（Point-in-Time）：历史复权、停复牌与分红修订不得向历史截面泄漏盘后未知信息。"
+  - "合规与风险红线：模拟决策台永不直连实盘券商接口、永不代客下单或输出黑盒收益承诺。"
+invariants:
+  - "单向只读 ⊥ 零 ORM 共享"
+  - "同字节重投零副作用"
+  - "最早修订日起算重算"
+  - "缺数显 — · 禁伪装 0"
+nonGoals:
+  - "不在数据底座内夹带任何技术指标、主观打分或交易信号计算。"
+  - "不建设通用流式指标注册 DSL 或跨库双写中间件。"
+stack:
+  - "Python 3.12"
+  - "Go Scheduler"
+  - "PostgreSQL 16"
+  - "FastAPI / Django Ninja"
+  - "React + TS"
+---
+
+import ArchDiagram from '../../components/ArchDiagram.astro';
+
+## 问题根因：为什么中小型投研系统极易死于「数据内源性腐化」
+
+在构建个人或精品团队级量化投研平台时，最致命的系统性失败往往并非来自因子模型不够深奥，而是源于**客观市场事实与主观研究假设混居同一套数据库与代码树**。一旦采集脚本、复权换算、因子派生与模拟撮合共享同一批 ORM 模型，系统很快会陷入三类不可逆的内源性腐化：
+
+1. **隐式前视偏差（Look-Ahead Bias）与复权漂移**：研究代码在回测历史截面时，直接读取了被事后除权分红覆盖的序列，或在消费端叠加了二次复权逻辑，导致回测曲线虚高却无法在逐日推进的模拟账本中复现。
+2. **多源故障级联污染**：高频行情源与低频参考数据源（证券目录、交易日历、复权因子）拥有截然不同的配额窗口与故障模式。若耦合在同一采集事务中，单一参考接口限流就会阻塞整晚行情入库。
+3. **静默零值伪装（Silent Zero Masking）**：当某只证券停牌、数据源缺日或历史窗口样本不足时，管道用 `0` 或线性插值静默兜底，使异常值伪装成合法的「零涨跌 / 零成交」，直接污染截面排序分位数。
+
+为根治上述问题，我们将体系从物理边界上一分为二：**万象（`WanXiang`）** 只负责生产可追溯的客观市场事实；**白泽（`BaiZe`）** 只负责消费事实、检验假设与运行带真实摩擦成本的模拟账本。
+
+<ArchDiagram
+  diagram="quant-spine"
+  variant="full"
+  captionZh="图 1 · 万象（客观事实底座）与白泽（投研工作台）的单向只读契约与故障域隔离拓扑"
+  captionEn="Fig 1 · Unidirectional Read-Only Boundary Between Fact Spine and Research Workbench"
+/>
+
+## 架构切分：事实底座（万象）与判断工作台（白泽）的正交边界
+
+两套系统拥有各自独立的 PostgreSQL 实例库与部署生命周期，跨系统交互严守四条硬契约：
+
+- **单向读取不变量**：白泽仅通过版本化只读 HTTP 接口查询万象，**严禁直连万象数据库、严禁导入万象 ORM 模型、严禁向万象发起任何业务写请求**；万象对下游存在哪些因子或策略 100% 零感知。
+- **采集源故障隔离与领域准入**：万象内部按 `sources → domain → storage → readonly_api` 单向分层。高频日线/分钟线通道与证券生命周期/复权参考通道各自独立巡检、独立记账（由内置 Go 调度器将运行事实直接写入业务库 `job_definitions` / `job_runs`，不外挂第二套调度中间件）。不同外部源的字段命名、量额倍率与特殊缺失标记全部收敛在来源映射层清零，进入领域层后统一绑定稳定证券 `UUID` 与十进制精确数值（`Decimal`）。
+- **数据库角色最小权限三权分立**：在数据底座侧强制拆分三类数据库身份——`migration` 角色仅在发版迁移期持有 DDL 权；`writer` 角色仅允许采集发布链路原子写入；对外 API 进程仅持有纯只读 `api` 角色凭据，从连接层彻底封死查询接口误写数据的可能。
+- **复权口径唯一守门**：万象对日线显式声明 `price_basis=qfq` 元数据；白泽计算段强制校验该标记，非指定口径行在入口直接拒收，绝不在下游做本地二次复权拼凑。
+
+## 幂等收盘事件流与「最早修订日起算」形式化契约
+
+日终数据从万象流向白泽并非采用脆弱的定时盲扫，而是通过带租约与内容摘要校验的三态收盘通知协议推进：`increment`（常规日增）、`revision`（历史除权或源数据勘误修订）与 `batch_completed`（整轮可读收尾事件）。
+
+设某批次事件的唯一标识为 $e$，原始请求载荷字节摘要为 $d = H(\text{payload})$。当历史事实发生勘误或复权因子更新时，万象对受影响证券 $s$ 推送修订集合 $\Delta_s = \{(s, \tau) \mid \tau \in \mathcal{T}_{\text{rev}}\}$。白泽侧的因子宽表以 $(s, t)$ 为唯一物理主键（环境标识仅作观测属性而非联合主键，杜绝多环境重入写出双份记录），重算窗口严格遵循**最早修订日起算闭区间**：
+
+$$
+t_{\min}(s) = \min_{(s, \tau) \in \Delta_s} \tau, \qquad \mathcal{W}_{\text{recompute}}(s) = \bigl[\, t_{\min}(s),\; t_{\text{end}} \,\bigr]
+$$
+
+对于任意交易日 $t \in \mathcal{W}_{\text{recompute}}(s)$，白泽仅使用截至 $t$ 收盘时刻已生效的观测集 $\mathcal{F}_t$ 重算派生特征，保持 $t < t_{\min}(s)$ 的历史不可变前缀零触碰；且仅当本轮至少有一笔行情提交可读并收到显式 `batch_completed` 事件后，才触发全市场横截面因子分位与策略日卡评估。
+
+该机制同时强制执行两条防静默损坏铁律：
+
+1. **同字节重投幂等性**：发送方认领与投递共用租约窗口，接收方按 `(event_id, payload_digest)` 对账——相同摘要重投必须满足 `insert = 0, update = 0`；若同一 `event_id` 携带相异摘要则立即返回 `409 Conflict` 阻断并告警。
+2. **空窗即失败（Empty-Window Fails Closed）**：若请求时间窗 `[start_date, end_date]` 内实返零有效观测行，写动作必须显式失败并整事务回滚，**严禁把空响应当作「零变动成功」静默落盘**。
+
+```python
+# 脱敏示意：白泽侧接收修订事件的原子窗口校验与重算边界契约
+from datetime import date
+from pydantic import BaseModel, Field
+
+class RevisionBatchEvent(BaseModel):
+    event_id: str
+    payload_digest: str
+    price_basis: str = Field(pattern=r"^qfq$")
+    symbol: str
+    revised_dates: list[date]
+    returned_end_date: date
+
+    def recompute_span(self) -> tuple[date, date]:
+        if not self.revised_dates:
+            raise ValueError("empty observation window must fail closed")
+        earliest = min(self.revised_dates)
+        if earliest > self.returned_end_date:
+            raise ValueError("earliest revision exceeds returned window end")
+        return earliest, self.returned_end_date
+```
+
+## 撮合落账与净值估值解耦，以及「缺数不显 0」工程纪律
+
+在白泽的模拟组合与系统影子盘（Shadow Portfolio）中，我们将<strong>委托撮合（Order Matching）</strong>与<strong>日终净值估值（NAV Valuation）</strong>彻底解耦为两个正交模块：
+
+- `match_orders` 仅依据当日交易日历、涨跌停极值、停牌状态与 `T+1` 可卖持仓约束评估模拟委托单，将扣减双边佣金、印花税与滑点后的真实成交写入不可变账本流水，绝不顺手改写组合净值曲线；
+- `nav_refresh` 作为唯一估值真源，同时服务日终收盘流水线、手动调仓回执与缺价自愈重算，确保模拟组合在時刻 $t$ 的权益满足严格守恒：
+
+$$
+\text{NAV}_t = \text{Cash}_{t-1} - \sum_{i \in \mathcal{O}_t} \bigl(P_{i,t} \cdot Q_{i,t} + \text{Fee}(P_{i,t}, Q_{i,t})\bigr) + \sum_{k \in \mathcal{H}_t} P_{k,t}^{\text{close}} \cdot Q_{k,t}
+$$
+
+与此同时，从后端序列化契约直达前端复盘画布，全链路执行<strong>数据诚实性（Data Honesty）</strong>硬标准：
+
+- 所有 `null`、`NaN`、停牌缺价或未覆盖窗口一律序列化为显式空值并在界面渲染为 `—` 或琥珀色「缺数」标记，与真实的数值 `0`（如 0 次新高、0 笔成交）在视觉与类型上严格区分；
+- 净值或因子曲线遇到缺失观测点时**直接断线**，禁止前端暗中补 `0` 或线性插值平滑；
+- 当某策略分组或历史回测的样本数 $n < 30$ 时，接口自动标记 `insufficient_evidence`，前端降级为中性提示态，禁止渲染任何带有诱导性的「超额收益」结论。
+
+## 关键架构取舍对照（Trade-off Matrix）
+
+| 架构决策维度 | 采纳方案（Chosen） | 拒绝方案（Rejected） | 核心工程依据 |
+| --- | --- | --- | --- |
+| **系统物理边界** | 万象（事实库）与白泽（投研库）分仓分库，单向 HTTP 只读 + 幂等事件 | 单体共库共享 ORM，或微服务共享底层表 | 彻底切断策略实验代码污染基础行情事实的路径，消除隐式口径耦合 |
+| **来源字段演化** | 显式版本化映射模块（如 `stock_v2.py`），编译期与单测锁死 | 动态字段映射 DSL、数据库配置驱动的通用 ETL 引擎 | 金融数据源变更频次低但精度要求极高，代码即契约远比配置表可审计 |
+| **异步与调度基建** | 内置轻量 Go 调度器 + PostgreSQL 事务作业表 `job_runs` | 额外部署 Airflow / Celery + Redis / RabbitMQ | 省去多组件状态漂移与内存开销，调度台账与业务事实同库强一致可查 |
+| **缺失与小样本呈现** | 全链路显式 `None → —`、曲线断线、`n < 30` 禁用超额措辞 | 缺省填 `0`、前向填充（ffill）隐藏缺口、全样本无门槛排名 | 投研系统的核心价值是证伪坏想法，掩盖数据缺口等于制造虚假确定性 |

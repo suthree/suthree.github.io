@@ -1,0 +1,102 @@
+---
+interface Props {
+  name: 'search' | 'sun' | 'moon' | 'monitor' | 'rss' | 'github' | 'arrow-up-right' | 'arrow-right';
+  size?: number;
+}
+
+const { name, size = 15 } = Astro.props;
+---
+
+{
+  name === 'search' && (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5" />
+      <path d="M10.6 10.6L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+    </svg>
+  )
+}
+{
+  name === 'sun' && (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5" />
+      <path
+        d="M8 1.75V3.1M8 12.9V14.25M1.75 8H3.1M12.9 8H14.25M3.58 3.58L4.53 4.53M11.47 11.47L12.42 12.42M12.42 3.58L11.47 4.53M4.53 11.47L3.58 12.42"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+      />
+    </svg>
+  )
+}
+{
+  name === 'moon' && (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M13.2 9.9A5.4 5.4 0 0 1 6.1 2.8a5.4 5.4 0 1 0 7.1 7.1Z"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linejoin="round"
+      />
+    </svg>
+  )
+}
+{
+  name === 'monitor' && (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <rect x="2" y="2.75" width="12" height="8" rx="1.25" stroke="currentColor" stroke-width="1.5" />
+      <path d="M5.5 13.25H10.5M8 10.75V13.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+    </svg>
+  )
+}
+{
+  name === 'rss' && (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <circle cx="3.75" cy="12.25" r="1.25" fill="currentColor" />
+      <path
+        d="M2.75 7.75A5.5 5.5 0 0 1 8.25 13.25M2.75 3.5A9.75 9.75 0 0 1 12.5 13.25"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+      />
+    </svg>
+  )
+}
+{
+  name === 'github' && (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M6 12.7c-3 .9-3-1.5-4.2-1.9m8.4 3.7v-2.2c0-.65.06-.95-.32-1.45 2.15-.24 4.37-1.06 4.37-4.78 0-.96-.35-1.85-.94-2.52.28-.76.25-1.64-.08-2.38 0 0-.75-.23-2.47.93a8.5 8.5 0 0 0-4.52 0C4.5 1.92 3.75 2.15 3.75 2.15c-.33.74-.36 1.62-.08 2.38-.59.67-.94 1.56-.94 2.52 0 3.7 2.22 4.54 4.37 4.78-.38.5-.38.94-.35 1.45v2.2"
+        stroke="currentColor"
+        stroke-width="1.35"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  )
+}
+{
+  name === 'arrow-up-right' && (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M4.5 11.5L11.5 4.5M5.75 4.5H11.5V10.25"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  )
+}
+{
+  name === 'arrow-right' && (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M3.25 8H12.75M8.75 4L12.75 8L8.75 12"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  )
+}

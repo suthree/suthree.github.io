@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <style>
+    rect.bg { fill: #0f172a; }
+    path.mark { stroke: #66c7ad; }
+    rect.frame { stroke: rgba(148, 163, 184, 0.35); }
+    @media (prefers-color-scheme: light) {
+      rect.bg { fill: #ffffff; }
+      path.mark { stroke: #0b5f58; }
+      rect.frame { stroke: rgba(15, 23, 42, 0.24); }
+    }
+  </style>
+  <rect class="bg" width="32" height="32" rx="6" />
+  <rect class="frame" x="0.75" y="0.75" width="30.5" height="30.5" rx="5.25" stroke-width="1.5" />
+  <path class="mark" d="M21 10.5H12.5L10.5 12.5V14.5L12.5 16H19.5L21.5 17.5V19.5L19.5 21.5H11" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" />
+</svg>

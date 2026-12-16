@@ -1,0 +1,20 @@
+---
+import { GITHUB_URL, SITE_AUTHOR } from '../consts';
+---
+
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <div class="mono">
+      <span>{SITE_AUTHOR}</span>
+      <span> · </span>
+      <span>Architecture Monographs &amp; Deterministic Engineering</span>
+    </div>
+    <div class="footer-links">
+      <a href="/#cases">架构案例</a>
+      <a href="/principles/">工程准则</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/sitemap.xml">Sitemap</a>
+      <a href={GITHUB_URL} rel="noopener noreferrer" target="_blank">GitHub @suthree</a>
+    </div>
+  </div>
+</footer>
