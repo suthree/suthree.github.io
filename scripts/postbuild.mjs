@@ -78,6 +78,19 @@ const sitemapXml = [
 
 writeFileSync(join(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
 
+// 3b. Stamp immutable release metadata (VERSION + RELEASE_COMMIT) into dist/
+copyFileSync(join(rootDir, 'VERSION'), join(distDir, 'VERSION'));
+try {
+  const headSha = execFileSync('git', ['-C', rootDir, 'rev-parse', '--verify', 'HEAD'], {
+    encoding: 'utf8',
+  }).trim();
+  if (/^[0-9a-f]{40}$/.test(headSha)) {
+    writeFileSync(join(distDir, 'RELEASE_COMMIT'), `${headSha}\n`, 'utf8');
+  }
+} catch {
+  // Uncommitted initial worktree fallback
+}
+
 // 4. Cloudflare Pages Preview isolation: force noindex header on non-main preview branches
 const isCfPreview =
   process.env.CF_PAGES === '1' &&

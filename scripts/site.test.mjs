@@ -55,6 +55,7 @@ test('built static site integrity, canonical links, zero external fonts/badges, 
     'cases/lean-multiplatform-matrix/index.html',
     'rss.xml',
     'sitemap.xml',
+    'VERSION',
     '.nojekyll',
     '_headers',
     'pagefind/pagefind-entry.json',
@@ -64,6 +65,13 @@ test('built static site integrity, canonical links, zero external fonts/badges, 
   for (const rel of requiredFiles) {
     assert.ok(existsSync(join(distDir, rel)), `Expected dist/${rel} to exist`);
   }
+
+  const rootVersion = readFileSync(join(rootDir, 'VERSION'), 'utf8').trim();
+  assert.equal(readFileSync(join(distDir, 'VERSION'), 'utf8').trim(), rootVersion);
+  assert.ok(
+    readFileSync(join(distDir, 'index.html'), 'utf8').includes(rootVersion),
+    `Expected dist/index.html footer to display ${rootVersion}`,
+  );
 
   const pfEntry = JSON.parse(readFileSync(join(distDir, 'pagefind/pagefind-entry.json'), 'utf8'));
   const totalIndexed = Object.values(pfEntry.languages).reduce((acc, l) => acc + l.page_count, 0);

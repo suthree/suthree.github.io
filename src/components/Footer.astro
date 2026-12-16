@@ -1,11 +1,16 @@
 ---
+import rawVersion from '../../VERSION?raw';
 import { GITHUB_URL, SITE_AUTHOR } from '../consts';
+
+const siteVersion = rawVersion.trim();
 ---
 
 <footer class="site-footer">
   <div class="shell footer-inner">
     <div class="mono">
       <span>{SITE_AUTHOR}</span>
+      <span> · </span>
+      <span>{siteVersion}</span>
       <span> · </span>
       <span>Architecture Monographs &amp; Deterministic Engineering</span>
     </div>
