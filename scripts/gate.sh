@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# suthree.github.io 统一三档门禁（口径对齐 suthree/project-template）：--fast / --skip-db / 默认全量
+# suthree.github.io 统一三档门禁：--fast / --skip-db / 默认全量
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
 
@@ -26,11 +26,10 @@ step=init
 trap 'rc=$?; printf "GATE %s @ %s dirty=%s mode=%s step=%s exit=%s\n" "$([ "$rc" -eq 0 ] && echo PASS || echo FAIL)" "$(git rev-parse HEAD 2>/dev/null || echo unknown)" "$([ -n "$(git status --porcelain 2>/dev/null)" ] && echo 1 || echo 0)" "$mode" "$step" "$rc"; exit "$rc"' EXIT
 
 step=hygiene
-hygiene=$(command -v check-repo-hygiene || true)
-if [ -n "$hygiene" ]; then
-  "$hygiene"
+if command -v check-repo-hygiene >/dev/null; then
+  check-repo-hygiene
 else
-  printf 'hygiene: host check-repo-hygiene not installed, skipped\n' >&2
+  printf 'hygiene: check-repo-hygiene missing from PATH, skipped (see AGENTS.md)\n' >&2
 fi
 git diff --check
 

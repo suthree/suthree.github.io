@@ -26,7 +26,7 @@ const EXPLICIT_RULES = [
   },
   {
     id: 'private-repo-dead-link',
-    re: /github\.com\/suthree\/(?:BaiZe|WanXiang|infra-ops|project-template|StorySky|JiuWei|TianMa|XingQiu|MeiYa|XiaoCi)\b/i,
+    re: /github\.com\/suthree\/(?:BaiZe|WanXiang|infra-[a-z0-9_.-]+|project-template|StorySky|JiuWei|TianMa|XingQiu|MeiYa|XiaoCi)\b/i,
   },
   {
     id: 'internal-ticket-id',

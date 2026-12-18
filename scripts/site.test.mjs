@@ -17,7 +17,7 @@ test('desensitization scanner blocks RFC1918 IPs, host secret paths, private rep
   );
   const samplePrivateIp = ['192', '168', '1', '42'].join('.');
   const sampleSecretPath = ['', 'srv', 'secrets', 'apps', 'demo'].join('/');
-  const samplePrivateRepo = ['github.com', 'suthree', 'BaiZe'].join('/');
+  const repoBase = ['github.com', 'suthree'].join('/');
 
   assert.ok(
     scanTextContent(`Connect to ${samplePrivateIp} for db`, 'ip', syntheticBlocked).some((m) =>
@@ -29,11 +29,13 @@ test('desensitization scanner blocks RFC1918 IPs, host secret paths, private rep
       m.includes('host-secret-or-ops-path'),
     ),
   );
-  assert.ok(
-    scanTextContent(`See https://${samplePrivateRepo}/issues/1`, 'repo', syntheticBlocked).some((m) =>
-      m.includes('private-repo-dead-link'),
-    ),
-  );
+  for (const name of ['BaiZe', ['project', 'template'].join('-'), 'infra-' + 'example']) {
+    assert.ok(
+      scanTextContent(`See https://${repoBase}/${name}/issues/1`, 'repo', syntheticBlocked).some((m) =>
+        m.includes('private-repo-dead-link'),
+      ),
+    );
+  }
   assert.ok(
     scanTextContent('Visit app.secret-internal.example/api', 'domain', syntheticBlocked).some((m) =>
       m.includes('forbidden OPSEC token fingerprint'),

@@ -8,8 +8,10 @@
 
 ## 本地构建与验证
 
+使用 Node.js 22 和 pnpm 10，按 [本地验证说明](AGENTS.md) 手动安装卫生检查工具。
+
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 pnpm run dev
 bash scripts/gate.sh
 ```
