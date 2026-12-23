@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { digestToken, scanTextContent } from './desensitize-scan.mjs';
+import { digestToken, scanTextContent } from '../scripts/desensitize-scan.mjs';
 
 const rootDir = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const distDir = join(rootDir, 'dist');

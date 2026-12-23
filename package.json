@@ -8,9 +8,9 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/postbuild.mjs",
+    "build": "astro build && node tools/postbuild.mjs",
     "preview": "astro preview",
-    "test": "node --test scripts/site.test.mjs"
+    "test": "node --test tests/site.test.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "5.0.6",

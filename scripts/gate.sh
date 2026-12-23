@@ -39,7 +39,7 @@ node scripts/desensitize-scan.mjs
 if [ "$mode" = fast ]; then
   step=unit-tests-fast
   rm -rf dist
-  node --test scripts/site.test.mjs
+  node --test tests/site.test.mjs
   step=all
   exit 0
 fi
@@ -48,6 +48,6 @@ step=site-build
 pnpm run build
 
 step=site-verify
-node --test scripts/site.test.mjs
+node --test tests/site.test.mjs
 
 step=all
