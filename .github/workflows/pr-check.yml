@@ -1,0 +1,56 @@
+name: PR Check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: pr-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  pr-check:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Secret scan (gitleaks CLI)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          curl -sSfL -o "$tmp/gitleaks.tar.gz" \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.24.2/gitleaks_8.24.2_linux_x64.tar.gz
+          printf '%s  %s\n' "fa0500f6b7e41d28791ebc680f5dd9899cd42b58629218a5f041efa899151a8e" "$tmp/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$tmp/gitleaks.tar.gz" -C /usr/local/bin gitleaks
+          cat > "$tmp/gitleaks.toml" <<'TOML'
+          [extend]
+          useDefault = true
+          disabledRules = ["generic-api-key"]
+          [allowlist]
+          paths = ['''(^|/)(\.venv|node_modules|\.git|\.ruff_cache|\.tmpcache|dist)(/|$)''']
+          TOML
+          gitleaks git -c "$tmp/gitleaks.toml" --redact --no-banner --log-opts="${BASE_SHA}..${HEAD_SHA}"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+      - name: Install and run full desensitization gate
+        env:
+          PUBLIC_SITE_URL: 'https://suthree.github.io'
+        run: |
+          pnpm install --frozen-lockfile
+          bash scripts/gate.sh --skip-db
